@@ -162,11 +162,11 @@ fun ScannerApp() {
                         val barcode = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }
                         val value = barcode?.rawValue
                         if (value != null) {
-                            acceptResult(value, barcodeFormatLabel(barcode.format))
+                            acceptResult(value, barcode?.let { barcodeFormatLabel(it.format) } ?: "بارکد")
                         } else {
                             scanLock.set(false)
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar("کد QR در این تصویر پیدا نشد.")
+                                snackbarHostState.showSnackbar("کد یا بارکد قابل‌شناسایی در این تصویر پیدا نشد.")
                             }
                         }
                     }
