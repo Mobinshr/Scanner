@@ -1,6 +1,6 @@
 # Scanner
 
-**Current release:** 1.0.6 (versionCode 7).
+**Current release:** 1.0.7 (versionCode 8).
 
 A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3, CameraX and Google ML Kit.
 
