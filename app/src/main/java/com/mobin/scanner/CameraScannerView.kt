@@ -91,9 +91,7 @@ fun CameraScannerView(
                                             value != null &&
                                             currentScanLock.compareAndSet(false, true)
                                         ) {
-                                            val format = if (
-                                                barcode.format == Barcode.FORMAT_QR_CODE
-                                            ) "QR Code" else "Barcode"
+                                            val format = barcodeFormatLabel(barcode.format)
                                             currentOnDetected(value, format)
                                         }
                                     }

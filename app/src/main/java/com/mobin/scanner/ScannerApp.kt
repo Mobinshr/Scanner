@@ -98,7 +98,7 @@ fun ScannerApp() {
     val scanLock = remember { AtomicBoolean(false) }
     val scanner = remember {
         val options = BarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+            .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
             .build()
         BarcodeScanning.getClient(options)
     }
@@ -162,7 +162,7 @@ fun ScannerApp() {
                         val barcode = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }
                         val value = barcode?.rawValue
                         if (value != null) {
-                            acceptResult(value, "QR Code")
+                            acceptResult(value, barcodeFormatLabel(barcode.format))
                         } else {
                             scanLock.set(false)
                             coroutineScope.launch {
@@ -696,4 +696,22 @@ private fun toWebUrl(value: String): String? {
         trimmed.startsWith("www.", ignoreCase = true) -> "https://$trimmed"
         else -> null
     }
+}
+
+
+internal fun barcodeFormatLabel(format: Int): String = when (format) {
+    Barcode.FORMAT_QR_CODE -> "QR Code"
+    Barcode.FORMAT_AZTEC -> "Aztec"
+    Barcode.FORMAT_CODABAR -> "Codabar"
+    Barcode.FORMAT_CODE_128 -> "Code 128"
+    Barcode.FORMAT_CODE_39 -> "Code 39"
+    Barcode.FORMAT_CODE_93 -> "Code 93"
+    Barcode.FORMAT_DATA_MATRIX -> "Data Matrix"
+    Barcode.FORMAT_EAN_13 -> "EAN-13"
+    Barcode.FORMAT_EAN_8 -> "EAN-8"
+    Barcode.FORMAT_ITF -> "ITF"
+    Barcode.FORMAT_PDF417 -> "PDF417"
+    Barcode.FORMAT_UPC_A -> "UPC-A"
+    Barcode.FORMAT_UPC_E -> "UPC-E"
+    else -> "بارکد"
 }

@@ -1,5 +1,7 @@
 # Scanner
 
+**Current release:** 1.0.6 (versionCode 7).
+
 A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3, CameraX and Google ML Kit.
 
 ## App details
@@ -13,8 +15,8 @@ A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3,
 
 ## Features
 
-- Live QR scanning using the rear camera
-- Scan QR codes from images selected through the system photo picker
+- Live scanning of QR codes and common 1D/2D barcode formats using the rear camera
+- Scan QR codes and supported barcodes from images selected through the system photo picker
 - Flashlight toggle
 - Result preview with copy and share actions
 - Open detected web links
