@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify release version and README metadata
-        run: python3 .github/scripts/check_release_metadata.py --gradle-file app/build.gradle.kts
+        run: python3 .github/scripts/check_release_metadata.py --gradle-file app/build.gradle.kts --apk-prefix scanner
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -185,7 +185,7 @@ jobs:
           name: Scanner-APK
           path: release-assets
 
-      - name: Replace previous releases with the latest APK
+      - name: Publish versioned release
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -193,23 +193,28 @@ jobs:
           set -euo pipefail
           VERSION_NAME=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts)
           VERSION_CODE=$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p' app/build.gradle.kts)
-          if [ -z "$VERSION_CODE" ]; then
-            echo "::error::Could not read versionCode from app/build.gradle.kts"
-            exit 1
-          fi
-          if [ -z "$VERSION_NAME" ]; then
-            echo "::error::Could not read versionName from app/build.gradle.kts"
-            exit 1
+          test -n "$VERSION_CODE"
+          test -n "$VERSION_NAME"
+          TAG="v$VERSION_NAME"
+          APK_NAME="scanner-v${VERSION_NAME}.apk"
+          cp release-assets/app-release.apk "release-assets/$APK_NAME"
+
+          NOTES=$(printf 'Scanner versioned Android release.\n\nAutomatically removes the downloaded APK after a successful app replacement.\nApp version: %s\nVersion code: %s\nPackage: com.mobin.scanner\nMinimum Android: 10 (API 29)\nRelease tag: %s\nAPK file: %s\nCompatibility asset: app-release.apk\nCommit: %s' "$VERSION_NAME" "$VERSION_CODE" "$TAG" "$APK_NAME" "$GITHUB_SHA")
+
+          if gh release view "$TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/app-release.apk "release-assets/$APK_NAME" --repo "$REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$REPOSITORY" --title "Scanner $TAG" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" release-assets/app-release.apk "release-assets/$APK_NAME" \
+              --repo "$REPOSITORY" \
+              --title "Scanner $TAG" \
+              --notes "$NOTES" \
+              --latest
           fi
 
-          while IFS= read -r tag; do
-            [ -z "$tag" ] && continue
-            gh release delete "$tag" --repo "$REPOSITORY" --cleanup-tag --yes || true
+          while IFS= read -r old_tag; do
+            [ -z "$old_tag" ] && continue
+            if [ "$old_tag" != "$TAG" ]; then
+              gh release delete "$old_tag" --repo "$REPOSITORY" --cleanup-tag --yes || true
+            fi
           done < <(gh release list --repo "$REPOSITORY" --limit 100 --json tagName --jq '.[].tagName')
-
-          NOTES=$(printf 'Latest automatic build of Scanner.\n\nAutomatically deletes the downloaded APK after a successful app replacement.\nApp version: %s\nVersion code: %s\nPackage: com.mobin.scanner\nMinimum Android: 10 (API 29)\nCommit: %s' "$VERSION_NAME" "$VERSION_CODE" "$GITHUB_SHA")
-          gh release create latest release-assets/app-release.apk \
-            --repo "$REPOSITORY" \
-            --title "Scanner $VERSION_NAME (Latest)" \
-            --notes "$NOTES"
-
