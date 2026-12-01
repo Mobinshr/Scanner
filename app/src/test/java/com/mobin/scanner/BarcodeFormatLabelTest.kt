@@ -17,6 +17,7 @@ class BarcodeFormatLabelTest {
     fun unknownFormatGetsSafeFallback() {
         assertEquals("بارکد", barcodeFormatLabel(0))
     }
+
     @Test
     fun newScansArePlacedFirstAndPreviousDuplicateIsRemoved() {
         val old = ScanRecord(id = "old", value = "https://example.com", timestamp = 1L)
@@ -29,8 +30,9 @@ class BarcodeFormatLabelTest {
     }
 
     @Test
-    fun scanHistoryNeverExceedsRequestedLimit() {
-        val records = (1..5).map { ScanRecord(id = "$it", value = "code-$it") }
+    fun scanHistoryNeverExceedsRequestedLimitAndPreservesNewestFirstOrder() {
+        // The store contract is newest-first; supply existing history in that order.
+        val records = (5 downTo 1).map { ScanRecord(id = "$it", value = "code-$it") }
         val incoming = ScanRecord(id = "new", value = "fresh")
 
         val result = mergeScanHistory(records, incoming, limit = 3)
@@ -45,5 +47,4 @@ class BarcodeFormatLabelTest {
 
         assertEquals(emptyList<ScanRecord>(), result)
     }
-
 }
