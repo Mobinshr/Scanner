@@ -1,6 +1,6 @@
 # Scanner
 
-**Current release:** 1.0.7 (versionCode 8).
+**Current release:** 1.0.8 (versionCode 9).
 
 A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3, CameraX and Google ML Kit.
 
@@ -24,6 +24,12 @@ A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3,
 - System light and dark theme support
 - Persian right-to-left interface
 
+## Automated quality checks
+
+GitHub Actions runs JVM unit tests and a release Kotlin compilation before signing and publishing. Unit tests cover supported barcode labels and the scan-history policy: newest-first ordering, duplicate-value replacement, and the 100-item limit.
+
+Camera focus, lighting, permission recovery, gallery decoding, and device-specific CameraX behavior still require physical-device testing.
+
 ## Build
 
 The project uses Android Gradle Plugin 8.7.3, Kotlin 2.0.21 and Gradle 8.9.
@@ -36,7 +42,7 @@ gradle :app:assembleDebug
 
 ## GitHub Actions signing
 
-The workflow expects the repository Actions secret `ANDROID_DEBUG_KEYSTORE_BASE64`. It must contain the same stable debug keystore used by the other Mobinshr Android apps. The workflow verifies the signing certificate before publishing the APK.
+The workflow reads the shared `MOBIN_APPS_SIGNING_BUNDLE` repository secret and restores the permanent release keystore in the runner. Because the minimum supported Android version is Android 10 (API 29), the published APK is signed and verified with APK Signature Scheme V3. The certificate is checked against the permanent Mobin Apps signing key.
 
 The latest APK is published at the stable `latest` release.
 
