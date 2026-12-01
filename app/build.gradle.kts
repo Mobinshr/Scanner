@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val sentryDsn = (project.findProperty("SENTRY_DSN") as String?)
+    ?: System.getenv("SENTRY_DSN").orEmpty()
+
 android {
     namespace = "com.mobin.scanner"
     compileSdk = 35
@@ -14,6 +17,12 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "1.0.8"
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
     }
 
     signingConfigs {
@@ -56,17 +65,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
-    buildFeatures {
-        compose = true
-    }
+    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {
+    implementation("io.sentry:sentry-android:8.66.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
@@ -87,10 +90,7 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraXVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
     implementation("androidx.camera:camera-view:$cameraXVersion")
-
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
-}
 
-dependencies {
     testImplementation("junit:junit:4.13.2")
 }
