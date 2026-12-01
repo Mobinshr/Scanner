@@ -129,12 +129,10 @@ fun ScannerApp() {
 
     fun acceptResult(value: String, format: String) {
         val record = ScanRecord(value = value, format = format)
-        history.removeAll { it.value == value }
-        history.add(0, record)
-        while (history.size > ScanHistoryStore.limit) {
-            history.removeAt(history.lastIndex)
-        }
-        ScanHistoryStore.save(context, history.toList())
+        val updatedHistory = mergeScanHistory(history.toList(), record)
+        history.clear()
+        history.addAll(updatedHistory)
+        ScanHistoryStore.save(context, updatedHistory)
         activeResult = record
         selectedTab = 0
     }
