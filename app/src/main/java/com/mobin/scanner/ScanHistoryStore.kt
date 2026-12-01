@@ -12,6 +12,25 @@ data class ScanRecord(
     val timestamp: Long = System.currentTimeMillis()
 )
 
+/**
+ * Returns a newest-first history with duplicate values removed and a hard item limit.
+ * Kept independent of Android storage so the history policy can be unit tested.
+ */
+internal fun mergeScanHistory(
+    existing: List<ScanRecord>,
+    incoming: ScanRecord,
+    limit: Int = ScanHistoryStore.limit
+): List<ScanRecord> {
+    if (limit <= 0) return emptyList()
+    return buildList {
+        add(incoming)
+        existing.asSequence()
+            .filterNot { it.value == incoming.value }
+            .take(limit - 1)
+            .forEach(::add)
+    }
+}
+
 object ScanHistoryStore {
     private const val PREFS_NAME = "scanner_history"
     private const val ITEMS_KEY = "items"
