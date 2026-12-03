@@ -4,9 +4,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val sentryDsn = (project.findProperty("SENTRY_DSN") as String?)
-    ?: System.getenv("SENTRY_DSN").orEmpty()
-
 android {
     namespace = "com.mobin.scanner"
     compileSdk = 35
@@ -17,7 +14,6 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "1.0.8"
-        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     buildFeatures {
@@ -69,7 +65,6 @@ android {
 }
 
 dependencies {
-    implementation("io.sentry:sentry-android:8.66.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
