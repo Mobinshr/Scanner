@@ -2,7 +2,7 @@
 
 **Current release:** 1.0.8 (versionCode 9).  
 **Release tag:** `v1.0.8`  
-**Release APK:** `scanner-v1.0.8.apk`
+**Release APK:** `app-release.apk`
 
 A native Android QR code scanner built with Kotlin, Jetpack Compose, Material 3, CameraX and Google ML Kit.
 
@@ -46,7 +46,7 @@ gradle :app:assembleDebug
 
 The workflow reads the shared `MOBIN_APPS_SIGNING_BUNDLE` repository secret and restores the permanent release keystore in the runner. Because the minimum supported Android version is Android 10 (API 29), the published APK is signed and verified with APK Signature Scheme V3. The certificate is checked against the permanent Mobin Apps signing key.
 
-The signed APK is published under a versioned release tag (`vX.Y.Z`). The newest stable release is marked as the GitHub latest release. Download the versioned APK listed above; `app-release.apk` remains as a compatibility asset for older in-app updater clients.
+The signed APK is published as the single `app-release.apk` asset under a versioned release tag (`vX.Y.Z`). The newest stable release is marked as the GitHub latest release. The fixed asset name preserves compatibility with existing in-app updater clients.
 
 
 ## Release 1.0.1
