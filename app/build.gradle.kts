@@ -12,8 +12,8 @@ android {
         applicationId = "com.mobin.scanner"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 10
+        versionName = "1.1.0"
     }
 
     buildFeatures {
